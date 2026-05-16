@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YouTube Video & Ses İndirici</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .main-container {
+            display: flex;
+            gap: 20px;
+            width: 100%;
+            max-width: 1000px;
+            align-items: flex-start;
+        }
+        
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            flex: 1;
+            backdrop-filter: blur(10px);
+        }
+        
+        .video-preview {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 20px;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            width: 350px;
+            backdrop-filter: blur(10px);
+            display: none;
+        }
+        
+        .video-preview.show {
+            display: block;
+        }
+        
+        .preview-thumbnail {
+            width: 100%;
+            border-radius: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .preview-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 10px;
+            line-height: 1.3;
+        }
+        
+        .preview-info {
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 5px;
+        }
+        
+        .preview-duration {
+            display: inline-block;
+            background: rgba(0,0,0,0.8);
+            color: white;
+            padding: 2px 8px;
+            border-radius: 5px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-top: 10px;
+        }
+        
+        .loading-preview {
+            text-align: center;
+            color: #666;
+            font-size: 14px;
+            padding: 20px;
+        }
+        
+        .preview-error {
+            color: #dc3545;
+            font-size: 13px;
+            padding: 15px;
+            text-align: center;
+        }
+        
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 28px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 600;
+        }
+        
+        input[type="url"], select {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+        }
+        
+        input[type="url"]:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .content-type-selector {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .type-option {
+            flex: 1;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: white;
+        }
+        
+        .type-option:hover {
+            border-color: #667eea;
+            background: #f8f9ff;
+        }
+        
+        .type-option.active {
+            border-color: #667eea;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .type-option .icon {
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+        
+        .type-option .label {
+            font-weight: 600;
+            font-size: 16px;
+        }
+        
+        button {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+            margin-bottom: 10px;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+        }
+        
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .secondary-btn {
+            background: linear-gradient(135deg, #36d1dc 0%, #5b86e5 100%);
+        }
+        
+        .progress-container {
+            margin: 20px 0;
+            display: none;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 20px;
+            background: #e0e0e0;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            width: 0%;
+            transition: width 0.3s ease;
+            border-radius: 10px;
+        }
+        
+        .status {
+            text-align: center;
+            margin-top: 15px;
+            font-weight: 500;
+            color: #555;
+        }
+        
+        .success {
+            color: #28a745;
+        }
+        
+        .error {
+            color: #dc3545;
+        }
+        
+        .url-hint {
+            font-size: 12px;
+            color: #666;
+            margin-top: 5px;
+        }
+        
+        @media (max-width: 768px) {
+            .main-container {
+                flex-direction: column;
+            }
+            
+            .video-preview {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="main-container">
+        <div class="container">
+            <h1>🎥🎵 YouTube İndirici</h1>
+            
+            <div class="form-group">
+                <label for="url">YouTube URL:</label>
+                <input type="url" id="url" placeholder="https://youtube.com/watch?v=..." oninput="onUrlChange()">
+                <div class="url-hint">ℹ️ Playlist URL'lerinden sadece tek video indirilir</div>
+            </div>
+            
+            <div class="form-group">
+                <label>İçerik Tipi:</label>
+                <div class="content-type-selector">
+                    <div class="type-option active" data-type="video" onclick="selectType('video')">
+                        <div class="icon">🎥</div>
+                        <div class="label">Video</div>
+                    </div>
+                    <div class="type-option" data-type="audio" onclick="selectType('audio')">
+                        <div class="icon">🎵</div>
+                        <div class="label">Sadece Ses</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label for="quality" id="qualityLabel">Video Kalitesi:</label>
+                <select id="quality">
+                    <option value="best">En İyi Kalite</option>
+                    <option value="1080p">1080p</option>
+                    <option value="720p">720p</option>
+                    <option value="480p">480p</option>
+                    <option value="360p">360p</option>
+                </select>
+            </div>
+            
+            <button id="downloadBtn" onclick="startDownload()">Video İndir</button>
+            <button class="secondary-btn" onclick="openFolder()">İndirme Klasörünü Aç</button>
+            
+            <div class="progress-container" id="progressContainer">
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+                <div class="status" id="status">Hazır</div>
+            </div>
+        </div>
+        
+        <div class="video-preview" id="videoPreview">
+            <div class="loading-preview" id="loadingPreview" style="display: none;">
+                🔄 Video bilgileri yükleniyor...
+            </div>
+            
+            <div id="previewContent" style="display: none;">
+                <img class="preview-thumbnail" id="previewThumbnail" alt="Video thumbnail">
+                <div class="preview-title" id="previewTitle"></div>
+                <div class="preview-info">📺 <span id="previewUploader"></span></div>
+                <div class="preview-info">👀 <span id="previewViews"></span></div>
+                <div class="preview-duration" id="previewDuration"></div>
+            </div>
+            
+            <div class="preview-error" id="previewError" style="display: none;"></div>
+        </div>
+    </div>
+
+    <script>
+        let progressInterval;
+        let currentType = 'video';
+        let urlTimeout;
+        
+        const videoQualityOptions = [
+            {value: 'best', text: 'En İyi Kalite'},
+            {value: '1080p', text: '1080p'},
+            {value: '720p', text: '720p'},
+            {value: '480p', text: '480p'},
+            {value: '360p', text: '360p'}
+        ];
+        
+        const audioQualityOptions = [
+            {value: 'best', text: 'En İyi Kalite (320kbps)'},
+            {value: '320', text: '320 kbps'},
+            {value: '256', text: '256 kbps'},
+            {value: '192', text: '192 kbps'},
+            {value: '128', text: '128 kbps'}
+        ];
+
+        function onUrlChange() {
+            const url = document.getElementById('url').value.trim();
+            
+            // Önceki timeout'u temizle
+            if (urlTimeout) {
+                clearTimeout(urlTimeout);
+            }
+            
+            if (!url) {
+                hidePreview();
+                return;
+            }
+            
+            // 500ms bekle, kullanıcı yazmayı bitirince sorgu yap
+            urlTimeout = setTimeout(() => {
+                if (isValidYouTubeUrl(url)) {
+                    fetchVideoInfo(url);
+                } else {
+                    hidePreview();
+                }
+            }, 500);
+        }
+        
+        function isValidYouTubeUrl(url) {
+            return url.includes('youtube.com') || url.includes('youtu.be');
+        }
+        
+        function fetchVideoInfo(url) {
+            const preview = document.getElementById('videoPreview');
+            const loading = document.getElementById('loadingPreview');
+            const content = document.getElementById('previewContent');
+            const error = document.getElementById('previewError');
+            
+            // Önizlemeyi göster ve loading durumuna geç
+            preview.classList.add('show');
+            loading.style.display = 'block';
+            content.style.display = 'none';
+            error.style.display = 'none';
+            
+            fetch('/video-info', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({url: url})
+            })
+            .then(response => response.json())
+            .then(data => {
+                loading.style.display = 'none';
+                
+                if (data.success) {
+                    // Video bilgilerini göster
+                    document.getElementById('previewThumbnail').src = data.thumbnail;
+                    document.getElementById('previewTitle').textContent = data.title;
+                    document.getElementById('previewUploader').textContent = data.uploader;
+                    document.getElementById('previewViews').textContent = data.view_count;
+                    document.getElementById('previewDuration').textContent = data.duration;
+                    
+                    content.style.display = 'block';
+                } else {
+                    // Hata göster
+                    document.getElementById('previewError').textContent = data.error;
+                    error.style.display = 'block';
+                }
+            })
+            .catch(err => {
+                loading.style.display = 'none';
+                document.getElementById('previewError').textContent = 'Video bilgisi alınırken hata oluştu';
+                error.style.display = 'block';
+            });
+        }
+        
+        function hidePreview() {
+            document.getElementById('videoPreview').classList.remove('show');
+        }
+
+        function selectType(type) {
+            currentType = type;
+            
+            document.querySelectorAll('.type-option').forEach(option => {
+                option.classList.remove('active');
+            });
+            document.querySelector(`[data-type="${type}"]`).classList.add('active');
+            
+            const qualitySelect = document.getElementById('quality');
+            const qualityLabel = document.getElementById('qualityLabel');
+            const downloadBtn = document.getElementById('downloadBtn');
+            
+            qualitySelect.innerHTML = '';
+            
+            if (type === 'video') {
+                qualityLabel.textContent = 'Video Kalitesi:';
+                downloadBtn.textContent = 'Video İndir';
+                videoQualityOptions.forEach(option => {
+                    const optionElement = document.createElement('option');
+                    optionElement.value = option.value;
+                    optionElement.textContent = option.text;
+                    qualitySelect.appendChild(optionElement);
+                });
+            } else {
+                qualityLabel.textContent = 'Ses Kalitesi:';
+                downloadBtn.textContent = 'Ses İndir';
+                audioQualityOptions.forEach(option => {
+                    const optionElement = document.createElement('option');
+                    optionElement.value = option.value;
+                    optionElement.textContent = option.text;
+                    qualitySelect.appendChild(optionElement);
+                });
+            }
+        }
+
+        function startDownload() {
+            const url = document.getElementById('url').value.trim();
+            const quality = document.getElementById('quality').value;
+            
+            if (!url) {
+                alert('Lütfen bir YouTube URL\'si girin!');
+                return;
+            }
+            
+            const downloadBtn = document.getElementById('downloadBtn');
+            const progressContainer = document.getElementById('progressContainer');
+            
+            downloadBtn.disabled = true;
+            downloadBtn.textContent = currentType === 'video' ? 'Video İndiriliyor...' : 'Ses İndiriliyor...';
+            progressContainer.style.display = 'block';
+            
+            fetch('/download', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    url: url, 
+                    type: currentType,
+                    quality: quality
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    startProgressCheck();
+                } else {
+                    showError(data.message);
+                }
+            })
+            .catch(error => {
+                showError('Bağlantı hatası: ' + error.message);
+            });
+        }
+        
+        function startProgressCheck() {
+            progressInterval = setInterval(() => {
+                fetch('/progress')
+                .then(response => response.json())
+                .then(data => {
+                    updateProgress(data);
+                    
+                    if (data.status === 'finished' || data.status === 'error') {
+                        clearInterval(progressInterval);
+                        resetUI();
+                    }
+                });
+            }, 1000);
+        }
+        
+        function updateProgress(data) {
+            const progressFill = document.getElementById('progressFill');
+            const status = document.getElementById('status');
+            
+            progressFill.style.width = data.percent + '%';
+            status.textContent = data.message;
+            
+            if (data.status === 'finished') {
+                status.className = 'status success';
+            } else if (data.status === 'error') {
+                status.className = 'status error';
+            } else {
+                status.className = 'status';
+            }
+        }
+        
+        function resetUI() {
+            const downloadBtn = document.getElementById('downloadBtn');
+            downloadBtn.disabled = false;
+            downloadBtn.textContent = currentType === 'video' ? 'Video İndir' : 'Ses İndir';
+        }
+        
+        function showError(message) {
+            const status = document.getElementById('status');
+            const progressContainer = document.getElementById('progressContainer');
+            
+            progressContainer.style.display = 'block';
+            status.textContent = message;
+            status.className = 'status error';
+            resetUI();
+        }
+        
+        function openFolder() {
+            fetch('/open-folder')
+            .then(response => response.json())
+            .then(data => {
+                if (!data.success) {
+                    alert('Klasör açılırken hata oluştu: ' + data.message);
+                }
+            });
+        }
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            selectType('video');
+        });
+    </script>
+</body>
+</html>

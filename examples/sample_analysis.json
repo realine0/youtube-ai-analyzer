@@ -1,0 +1,50 @@
+{
+  "process_id": "demo1234",
+  "url": "https://www.youtube.com/watch?v=example",
+  "metadata": {
+    "title": "How to Build an AI SaaS Product from a YouTube Tutorial",
+    "channel": "Example Creator",
+    "channel_id": "@example",
+    "description": "A practical tutorial about turning an AI product idea into a working application.",
+    "duration": 533,
+    "view_count": 1868,
+    "upload_date": "2025-10-16",
+    "video_id": "example",
+    "thumbnail": "https://img.youtube.com/vi/example/maxresdefault.jpg"
+  },
+  "transcript_result": {
+    "transcript_id": "demo-transcript-id",
+    "status": "completed",
+    "language_code": "en",
+    "language_confidence": 0.99,
+    "audio_duration": 533,
+    "confidence": 0.96,
+    "text": "This demo transcript shows how the pipeline extracts a YouTube video's spoken content and prepares it for structured AI analysis.",
+    "word_count": 21,
+    "speakers_detected": 1,
+    "speakers_info": {},
+    "processing_time": 533
+  },
+  "ai_analysis": {
+    "ai_analysis": {
+      "summary": "The video explains a workflow for building AI-powered SaaS products from tutorial content.",
+      "main_topics": ["AI SaaS", "product development", "creator research", "automation"],
+      "category": "Software Education",
+      "target_audience": "developers, indie hackers, content researchers, and automation builders",
+      "key_points": [
+        "Extract metadata and transcript from YouTube videos",
+        "Use transcript intelligence for content research",
+        "Generate SEO keywords and structured summaries"
+      ],
+      "sentiment": "positive",
+      "keywords": ["YouTube AI analyzer", "AI SaaS", "transcription", "content intelligence"],
+      "content_type": "tutorial",
+      "duration_analysis": "The length is appropriate for a detailed tutorial."
+    },
+    "model_used": "google/gemini-2.0-flash-exp:free",
+    "prompt_tokens": 1200,
+    "completion_tokens": 260
+  },
+  "created_at": "2026-01-01T12:00:00",
+  "status": "analyzed"
+}

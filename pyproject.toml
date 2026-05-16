@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "youtube-ai-analyzer"
+version = "1.0.0"
+description = "YouTube content intelligence pipeline with audio extraction, AssemblyAI transcription, and OpenRouter analysis."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "realine0" }]
+keywords = [
+    "youtube-analyzer",
+    "youtube-ai",
+    "video-analysis",
+    "assemblyai",
+    "openrouter",
+    "yt-dlp",
+    "transcription",
+    "content-intelligence",
+    "seo-analysis",
+]
+dependencies = [
+    "yt-dlp>=2025.1.15",
+    "requests>=2.31.0",
+    "python-dotenv>=1.0.0",
+    "openai>=1.35.0",
+    "flask>=3.0.0",
+]
+
+[project.scripts]
+youtube-ai-analyzer = "youtube_ai_analyzer.processor:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

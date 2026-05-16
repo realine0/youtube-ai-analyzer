@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+.DS_Store
+.venv/
+venv/
+env/
+*.egg-info/
+
+.env
+youtube_processor/
+downloads/
+*.mp3
+*.mp4
+*.m4a
+*.wav
